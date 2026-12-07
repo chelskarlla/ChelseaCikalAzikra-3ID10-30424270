@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Sistem Produksi Bakpao</title>
+<style>
+:root{--ink:#33271f;--muted:#78695f;--cream:#fff8ee;--line:#ead9c7;--accent:#a85f39;--soft:#f6e8d9;--green:#e4f3e6}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff8ef,#f8eee5);font-family:Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:1200px;margin:auto;padding:26px 18px 48px}.hero,.panel,.station,.metric{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #55351b0b}
+.hero{padding:24px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}h1{font-size:clamp(27px,4vw,40px);margin:9px 0}.hero p{color:var(--muted);line-height:1.55;margin:0}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.controls label{font-weight:700}.controls select,.controls button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px}.controls select{background:#fff;border:1px solid var(--line)}button{cursor:pointer}.start{background:#94502f;color:#fff}.pause{background:#f2dfce;color:#553725}.reset{background:#eee9e3;color:#493b32}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:14px 0 22px}.metric{padding:14px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:24px;margin-top:5px}
+h2{font-size:21px;margin:24px 0 12px}.flow{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;overflow:hidden}
+.flowline{display:grid;grid-template-columns:repeat(7,minmax(105px,1fr));gap:8px;align-items:center;position:relative}
+.node{position:relative;z-index:2;text-align:center;border:1px solid var(--line);border-radius:14px;padding:12px 7px;background:#fffaf5;min-height:118px;transition:.2s}
+.node .emoji{font-size:34px;display:block;margin-bottom:7px}.node b{font-size:12px;line-height:1.25;display:block}.node small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.node.active{border:2px solid #d1844e;background:#fff1dc;transform:translateY(-3px);box-shadow:0 5px 15px #d1844e30}.node.done{background:var(--green);border-color:#9ac9a1}
+.connector{position:absolute;top:52px;left:calc(100% - 3px);width:14px;color:#b68b6b;font-weight:bold;z-index:1}
+.transport-lane{position:relative;height:112px;margin:8px 4px 0;border-bottom:5px solid #d9b99b;background:repeating-linear-gradient(90deg,transparent 0 38px,#f5e8dc 39px 42px);border-radius:12px;overflow:hidden}
+.transport-lane:before{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:#c99a73}
+.courier{position:absolute;left:0;bottom:3px;width:94px;height:102px;transition:left .75s cubic-bezier(.2,.8,.2,1);z-index:3;filter:drop-shadow(0 4px 3px #54331c22)}
+.courier svg{width:100%;height:100%;overflow:visible}
+.courier .wheel{transform-box:fill-box;transform-origin:center;animation:wheelspin .7s linear infinite}
+.courier .person{animation:walk .45s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes wheelspin{to{transform:rotate(360deg)}}@keyframes walk{to{transform:translateY(-2px)}}
+.courier-caption{position:absolute;right:10px;top:8px;font-size:11px;color:#8c6247;background:#fffaf5dd;padding:6px 9px;border-radius:20px}
+.tokenrow{display:flex;align-items:center;gap:12px;margin-top:15px;padding:12px;background:#fff8f0;border-radius:12px}.token{font-size:27px;min-width:35px;text-align:center;transition:transform .2s}.tokenlabel{font-size:13px;color:var(--muted)}.tokenlabel strong{color:var(--ink)}
+.progress{margin-top:16px;background:#fff;border:1px solid var(--line);padding:15px;border-radius:15px}.proghead{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:9px}.bar{height:12px;border-radius:20px;background:#f0e6dc;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b86b43,#e6b276);transition:width .2s}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.station{padding:15px;transition:.2s}.station.active{outline:3px solid #d1844e;transform:translateY(-2px)}.station.done{border-color:#9ac9a1}.station .big{font-size:35px}.station .meta{display:flex;justify-content:space-between;align-items:center;margin:7px 0}.station .num{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:.08em}.time{font-size:11px;background:#fff1e4;color:#79563e;padding:5px 8px;border-radius:20px}.station h3{font-size:16px;margin:8px 0}.station p{font-size:12px;line-height:1.5;color:var(--muted);min-height:54px;margin:0}.status{font-size:11px;font-weight:700;margin-top:10px;background:#f3eee9;padding:8px;border-radius:8px;color:#76665b}.station.active .status{background:#fff0d9;color:#9a571e}.station.done .status{background:#e7f6e9;color:#317247}
+.note{font-size:12px;line-height:1.55;color:var(--muted);margin-top:14px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:850px){.flowline{grid-template-columns:repeat(4,minmax(105px,1fr))}.stations{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.flowline{grid-template-columns:repeat(2,minmax(0,1fr))}.stations{grid-template-columns:1fr}.station p{min-height:0}.courier-caption{font-size:10px;max-width:62%;text-align:right}}
+</style>
+</head>
+<body><main class="wrap">
+<section class="hero"><div class="eyebrow">MODEL DAN SIMULASI SISTEM • INDUSTRI MAKANAN</div><h1>🥟 Simulasi Sistem Produksi Bakpao</h1><p>Simulasi interaktif aliran produksi bakpao, mulai dari bahan baku, pengolahan adonan, pembentukan dan pengukusan, hingga produk siap dijual. Tekan <b>Mulai</b> untuk melihat batch bergerak dari satu stasiun ke stasiun berikutnya.</p></section>
+<div class="controls"><label for="order">Jumlah produksi:</label><select id="order"><option value="20">20 bakpao (1 batch)</option><option value="40">40 bakpao (2 batch)</option><option value="60">60 bakpao (3 batch)</option></select><button class="start" id="start">▶ Mulai simulasi</button><button class="pause" id="pause">Ⅱ Jeda</button><button class="reset" id="reset">↻ Ulangi</button></div>
+<section class="metrics"><div class="metric"><small>Target produksi</small><strong id="target">20</strong></div><div class="metric"><small>Batch selesai</small><strong id="batches">0 / 1</strong></div><div class="metric"><small>Bakpao siap dijual</small><strong id="finished">0</strong></div><div class="metric"><small>Waktu simulasi</small><strong id="clock">00:00</strong></div></section>
+<h2>Alur perpindahan bahan dan produk</h2>
+<section class="flow"><div class="flowline" id="flowline">
+<div class="node" data-node="0"><span class="emoji">🌾</span><b>Bahan baku</b><small>Penimbangan bahan</small></div>
+<div class="node" data-node="1"><span class="emoji">🥣</span><b>Pencampuran</b><small>Adonan bakpao</small></div>
+<div class="node" data-node="2"><span class="emoji">⏳</span><b>Fermentasi I</b><small>Adonan mengembang</small></div>
+<div class="node" data-node="3"><span class="emoji">👐</span><b>Pembentukan</b><small>Isi dan bentuk</small></div>
+<div class="node" data-node="4"><span class="emoji">⏳</span><b>Fermentasi II</b><small>Pengembangan akhir</small></div>
+<div class="node" data-node="5"><span class="emoji">♨️</span><b>Pengukusan</b><small>Hingga matang</small></div>
+<div class="node" data-node="6"><span class="emoji">📦</span><b>Kemas & jual</b><small>Siap dipasarkan</small></div>
+</div><div class="transport-lane" id="transportLane">
+<div class="courier" id="courier" aria-label="Pekerja membawa bahan dan produk dengan troli">
+<svg viewBox="0 0 100 110" role="img" aria-label="Ilustrasi pekerja mendorong troli berisi bahan bakpao">
+ <g class="person">
+  <circle cx="34" cy="20" r="11" fill="#f2c49e" stroke="#76513b" stroke-width="1.5"/>
+  <path d="M23 17 Q25 4 39 8 Q47 12 44 18 Q35 13 23 17" fill="#fff" stroke="#76513b" stroke-width="1.5"/>
+  <path d="M24 31 Q34 25 44 32 L49 60 L24 60 Z" fill="#fff" stroke="#76513b" stroke-width="1.5"/>
+  <path d="M25 59 L24 84 M43 59 L47 83" stroke="#76513b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M24 84 L15 94 M47 83 L55 93" stroke="#76513b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M12 96 L22 96 M51 95 L61 95" stroke="#594235" stroke-width="5" stroke-linecap="round"/>
+  <path d="M43 37 L58 48" stroke="#f2c49e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M25 38 L14 54" stroke="#f2c49e" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <path d="M58 47 L82 47 L78 83 L63 83 Z" fill="#d9a66f" stroke="#80583c" stroke-width="2"/>
+ <path d="M58 47 L82 47 L78 55 L61 55 Z" fill="#f1d3a9" stroke="#80583c" stroke-width="1.5"/>
+ <path d="M62 44 Q67 34 73 44 Q79 34 83 44" fill="#fff0d8" stroke="#b98b61" stroke-width="1.5"/>
+ <path d="M82 49 L89 88" stroke="#80583c" stroke-width="2.5" fill="none"/>
+ <circle class="wheel" cx="66" cy="88" r="5" fill="#55483e" stroke="#302820" stroke-width="1.5"/>
+ <circle class="wheel" cx="83" cy="88" r="5" fill="#55483e" stroke="#302820" stroke-width="1.5"/>
+</svg></div><div class="courier-caption" id="courierCaption">Pekerja memindahkan bahan ke stasiun berikutnya</div>
+</div><div class="tokenrow"><span class="token" id="token">🌾</span><div class="tokenlabel"><strong id="tokenTitle">Bahan baku menunggu diproses</strong><br><span id="tokenDesc">Tepung, ragi, gula, air, minyak, dan bahan isian.</span></div></div><div class="legend"><span>🟠 Sedang diproses</span><span>🟢 Selesai</span><span>⚪ Menunggu</span></div></section>
+<h2>Detail tujuh stasiun produksi</h2><section class="stations" id="stations">
+<article class="station" data-i="0"><div class="big">🌾</div><div class="meta"><span class="num">STASIUN 1</span><span class="time">5 menit/batch</span></div><h3>Persiapan bahan baku</h3><p>Menimbang tepung terigu, ragi, gula, air, minyak, serta menyiapkan bahan isian sesuai kebutuhan.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">→</span><span><strong>Diangkut ke Stasiun 2</strong>Bahan yang sudah ditimbang dibawa dengan troli menuju mixer.</span></div><div class="status">Menunggu</div></article>
+<article class="station" data-i="1"><div class="big">🥣</div><div class="meta"><span class="num">STASIUN 2</span><span class="time">15 menit/batch</span></div><h3>Pencampuran adonan</h3><p>Seluruh bahan adonan dicampur dan diuleni menggunakan mixer hingga kalis dan tercampur rata.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">→</span><span><strong>Diangkut ke Stasiun 3</strong>Adonan dari mixer dipindahkan ke tempat fermentasi.</span></div><div class="status">Menunggu</div></article>
+<article class="station" data-i="2"><div class="big">⏳</div><div class="meta"><span class="num">STASIUN 3</span><span class="time">30 menit/batch</span></div><h3>Fermentasi pertama</h3><p>Adonan didiamkan agar ragi bekerja sehingga adonan mengembang dan teksturnya menjadi lebih lembut.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">→</span><span><strong>Diangkut ke Stasiun 4</strong>Adonan yang mengembang dibawa ke meja pembentukan.</span></div><div class="status">Menunggu</div></article>
+<article class="station" data-i="3"><div class="big">👐</div><div class="meta"><span class="num">STASIUN 4</span><span class="time">20 menit/batch</span></div><h3>Pembagian dan pembentukan</h3><p>Adonan dibagi menjadi 20 bagian, diberi isian seperti cokelat atau kacang, lalu dibentuk menjadi bakpao.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">→</span><span><strong>Diangkut ke Stasiun 5</strong>Bakpao yang sudah dibentuk dipindahkan ke rak fermentasi.</span></div><div class="status">Menunggu</div></article>
+<article class="station" data-i="4"><div class="big">⏳</div><div class="meta"><span class="num">STASIUN 5</span><span class="time">20 menit/batch</span></div><h3>Fermentasi kedua</h3><p>Bakpao yang sudah dibentuk didiamkan kembali sampai mengembang sebelum masuk ke alat pengukus.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">→</span><span><strong>Diangkut ke Stasiun 6</strong>Bakpao yang mengembang dibawa ke area pengukusan.</span></div><div class="status">Menunggu</div></article>
+<article class="station" data-i="5"><div class="big">♨️</div><div class="meta"><span class="num">STASIUN 6</span><span class="time">15 menit/batch</span></div><h3>Pengukusan</h3><p>Bakpao dikukus hingga matang. Pada tahap ini adonan berubah menjadi bakpao yang lembut dan siap didinginkan.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">→</span><span><strong>Diangkut ke Stasiun 7</strong>Bakpao matang dipindahkan ke area pendinginan.</span></div><div class="status">Menunggu</div></article>
+<article class="station" data-i="6"><div class="big">📦</div><div class="meta"><span class="num">STASIUN 7</span><span class="time">15 menit/batch</span></div><h3>Pendinginan dan pengemasan</h3><p>Bakpao matang didinginkan terlebih dahulu, kemudian disusun dan dimasukkan ke dalam kemasan untuk dijual.</p><div class="transfer"><span class="worker">🧑🏻‍🍳🛒</span><span class="arrow">✓</span><span><strong>Menuju produk siap jual</strong>Kemasan bakpao dibawa ke area penyimpanan produk jadi.</span></div><div class="status">Menunggu</div></article>
+</section>
+<section class="progress"><div class="proghead"><strong id="current">Status: siap dimulai</strong><span id="pct">0%</span></div><div class="bar"><div class="fill" id="fill"></div></div><p class="note">Catatan: satu batch diasumsikan menghasilkan 20 bakpao. Waktu tiap stasiun merupakan angka ilustratif untuk keperluan pembelajaran, bukan data industri aktual. Simulasi ini memperlihatkan aliran batch secara berurutan; pada kondisi nyata beberapa batch dapat diproses bersamaan jika kapasitas dan ketersediaan stasiun memungkinkan. Total waktu proses satu batch berdasarkan asumsi adalah 120 menit.</p></section>
+</main>
+<script>
+const stages=[
+{name:'Persiapan bahan baku',duration:5,emoji:'🌾',title:'Bahan baku ditimbang',desc:'Tepung, ragi, gula, air, minyak, dan bahan isian disiapkan.'},
+{name:'Pencampuran adonan',duration:15,emoji:'🥣',title:'Adonan sedang diuleni',desc:'Bahan dicampur hingga menjadi adonan bakpao yang kalis.'},
+{name:'Fermentasi pertama',duration:30,emoji:'⏳',title:'Adonan sedang mengembang',desc:'Adonan diistirahatkan agar mengembang.'},
+{name:'Pembagian dan pembentukan',duration:20,emoji:'🥟',title:'Bakpao dibentuk dan diisi',desc:'Adonan dibagi, diberi isian, lalu dibentuk.'},
+{name:'Fermentasi kedua',duration:20,emoji:'⏳',title:'Bakpao mengembang kembali',desc:'Bakpao yang sudah dibentuk didiamkan sebelum dikukus.'},
+{name:'Pengukusan',duration:15,emoji:'♨️',title:'Bakpao sedang dikukus',desc:'Bakpao dimatangkan menggunakan uap panas.'},
+{name:'Pendinginan dan pengemasan',duration:15,emoji:'📦',title:'Bakpao dikemas',desc:'Bakpao didinginkan lalu dimasukkan ke kemasan.'}
+];
+let running=false,elapsed=0,timer=null,batch=0,stage=0,stageElapsed=0,finished=0,total=20;
+const $=id=>document.getElementById(id);
+function fmt(n){return String(n).padStart(2,'0')}
+function reset(){running=false;clearInterval(timer);elapsed=0;batch=0;stage=0;stageElapsed=0;finished=0;total=+$('order').value;render()}
+function render(){
+ const count=total/20,pct=Math.round(finished/total*100);
+ $('target').textContent=total;$('batches').textContent=batch+' / '+count;$('finished').textContent=finished;$('clock').textContent=fmt(Math.floor(elapsed/60))+':'+fmt(elapsed%60);
+ $('pct').textContent=pct+'%';$('fill').style.width=pct+'%';
+ const complete=finished>=total,cur=stages[Math.min(stage,6)];
+ $('current').textContent=complete?'Status: seluruh pesanan selesai dan siap dijual':running?'Sedang diproses: '+cur.name+' — batch '+(batch+1):'Status: '+(elapsed===0?'siap dimulai':'dijeda');
+ $('token').textContent=complete?'📦':cur.emoji;$('tokenTitle').textContent=complete?'Seluruh bakpao siap dijual':running?cur.title:'Batch '+(batch+1)+' — '+(elapsed===0?'menunggu simulasi':'simulasi dijeda');$('tokenDesc').textContent=complete?'Target produksi telah terpenuhi.':cur.desc;
+ const courier=$('courier');
+ const lane=$('transportLane');
+ if(courier&&lane){const max=Math.max(0,lane.clientWidth-courier.offsetWidth);courier.style.left=(max*(complete?1:stage/6))+'px';}
+ $('courierCaption').textContent=complete?'Pekerja mengantar bakpao ke area produk jadi':running?'Pekerja membawa bahan/produk ke '+cur.name:'Troli pekerja berpindah mengikuti tahapan produksi';
+ document.querySelectorAll('.node').forEach((el,i)=>{el.classList.toggle('active',running&&i===stage);el.classList.toggle('done',complete||i<stage)});
+ document.querySelectorAll('.station').forEach((el,i)=>{el.classList.toggle('active',running&&i===stage);el.classList.toggle('done',complete||i<stage);let s=el.querySelector('.status');s.textContent=complete?'✓ Selesai — '+(batch)+' batch':i<stage?'✓ Batch '+(batch+1)+' selesai':i===stage&&running?'● Sedang diproses':i===stage&&stageElapsed>0?'Proses dijeda':'Menunggu'});
+}
+function tick(){
+ if(finished>=total){running=false;clearInterval(timer);render();return}
+ elapsed++;stageElapsed++;
+ if(stageElapsed>=stages[stage].duration){stageElapsed=0;stage++;if(stage>=stages.length){stage=0;batch++;finished=Math.min(total,batch*20);if(finished>=total){running=false;clearInterval(timer)}}}
+ render()
+}
+$('start').onclick=()=>{if(running||finished>=total)return;running=true;timer=setInterval(tick,180);render()};
+$('pause').onclick=()=>{running=false;clearInterval(timer);render()};
+$('reset').onclick=reset;$('order').onchange=reset;reset();
+</script></body></html>
